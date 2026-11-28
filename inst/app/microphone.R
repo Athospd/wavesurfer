@@ -26,8 +26,7 @@ server <- function(input, output, session) {
   output$meu_ws <- renderWavesurfer({
     wavesurfer(
       waveColor = 'black',
-      interact = FALSE,
-      cursorWidth = 0,
+      interact = FALSE
     )
   })
 

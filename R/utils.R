@@ -1,13 +1,16 @@
 .onLoad <- function(libname, pkgname) {
+  # regions sent from the browser as JSON: an array of regions or a single region
   shiny::registerInputHandler("regionsDF", function(data, ...) {
-
+    empty <- data.frame(start = numeric(0), end = numeric(0))
+    if(is.null(data) || !nzchar(data)) {
+      return(empty)
+    }
     data <- jsonlite::fromJSON(data)
     if(length(data) == 0) {
-      tibble::tibble(start = numeric(0), end = numeric(0))
-    } else {
-      tibble::as_tibble(data)
+      return(empty)
     }
-  })
+    as.data.frame(data, stringsAsFactors = FALSE)
+  }, force = TRUE)
 }
 
 callJS <- function() {
@@ -27,7 +30,25 @@ callJS <- function() {
   }
 }
 
-#' @importFrom utils packageVersion
-tidyr_new_interface <- function() {
-  utils::packageVersion("tidyr") > "0.8.99"
+# Prepare a data.frame of annotations to be sent to the browser.
+# Expected columns: "audio_id", "region_id", "start", "end", "label" and
+# optionally "color".
+prepare_annotations <- function(annotations, color = NULL) {
+  if(is.null(annotations)) {
+    return(NULL)
+  }
+  annotations <- as.data.frame(annotations, stringsAsFactors = FALSE)
+  if(!all(c("start", "end") %in% names(annotations))) {
+    stop("`annotations` must have the columns 'start' and 'end'.", call. = FALSE)
+  }
+  for(column in c("audio_id", "region_id", "label")) {
+    if(!column %in% names(annotations)) {
+      annotations[[column]] <- rep(NA_character_, nrow(annotations))
+    }
+    annotations[[column]] <- as.character(annotations[[column]])
+  }
+  if(!is.null(color)) {
+    annotations$color <- rep_len(color, nrow(annotations))
+  }
+  annotations
 }

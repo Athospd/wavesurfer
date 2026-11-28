@@ -8,8 +8,10 @@ ws_cursor(
   id,
   showTime = TRUE,
   opacity = 1,
-  customShowTimeStyle = list(`background-color` = "#000", color = "#fff", padding =
-    "2px", `font-size` = "10px")
+  customShowTimeStyle = list(`background-color` = "#000", color = "#fff", `font-size` =
+    "10px"),
+  lineColor = NULL,
+  lineWidth = 1
 )
 }
 \arguments{
@@ -17,11 +19,16 @@ ws_cursor(
 
 \item{showTime}{a logical. If TRUE displays the time next to the cursor. Defaults to TRUE.}
 
-\item{opacity}{a numeric. The opacity/transparency. Default is 1.}
+\item{opacity}{a numeric. The opacity of the line. Only used when \code{lineColor} is a hex color. Default is 1.}
 
-\item{customShowTimeStyle}{a list with custom styles which are applied to the cursor time element, such
-'background-color', color, padding, 'font-size', etc.}
+\item{customShowTimeStyle}{a list with custom styles which are applied to the cursor time element.
+The elements 'background-color', 'color' and 'font-size' are used.}
+
+\item{lineColor}{a character. The color of the line. Default is NULL, the cursor color of the waveform.}
+
+\item{lineWidth}{a numeric. The width of the line in pixels. Default is 1.}
 }
 \description{
-ws_cursor
+Shows a vertical line and the time where the mouse hovers over the waveform
+(the 'hover' plugin of 'wavesurfer.js').
 }

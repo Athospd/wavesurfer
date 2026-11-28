@@ -5,15 +5,26 @@
 \title{runExample}
 \usage{
 runExample(
-  example = c("annotator", "microphone", "plugins", "decoration"),
+  example = c("regions", "annotator", "microphone", "plugins", "decoration"),
   display.mode = "showcase"
 )
 }
 \arguments{
-\item{example}{The example app to launch: "annotator", "microphone", "plugins", "decoration".}
+\item{example}{The example app to launch: "regions", "annotator", "microphone", "plugins", "decoration".
+Default is "regions".}
 
 \item{display.mode}{The mode in which to display the example. Defaults to showcase, but may be set to normal to see the example without code or commentary.}
 }
 \description{
 Launch shiny example applications.
+}
+\details{
+Note that the \pkg{shiny} package also has a function called \code{runExample}.
+If \pkg{shiny} is attached after \pkg{wavesurfer}, call it as \code{wavesurfer::runExample()}.
+}
+\examples{
+if (interactive()) {
+  wavesurfer::runExample("regions")
+}
+
 }

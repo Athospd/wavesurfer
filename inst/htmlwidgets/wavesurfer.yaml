@@ -1,7 +1,7 @@
 dependencies:
 
   - name: wavesurfer_extra
-    version: 0.1.0
+    version: 0.2.0
     src: htmlwidgets
     stylesheet:
       - wavesurfer.css
@@ -9,15 +9,13 @@ dependencies:
       - colormaps.js
 
   - name: wavesurfer
-    version: 3.0.0
-    src: htmlwidgets/lib/wavesurfer.js-modified
+    version: 8.1.1
+    src: htmlwidgets/lib/wavesurfer.js-8.1.1
     script:
-      - wavesurfer.js
-      - wavesurfer-html-init.js
-      - plugin/wavesurfer.regions.js
-      - plugin/wavesurfer.microphone.js
-      - plugin/wavesurfer.spectrogram.js
-      - plugin/wavesurfer.minimap.js
-      - plugin/wavesurfer.cursor.js
-      - plugin/wavesurfer.timeline.js
-      - plugin/wavesurfer.elan.js
+      - wavesurfer.min.js
+      - plugins/regions.min.js
+      - plugins/spectrogram.min.js
+      - plugins/minimap.min.js
+      - plugins/timeline.min.js
+      - plugins/hover.min.js
+      - plugins/record.min.js
