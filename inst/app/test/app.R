@@ -1,4 +1,8 @@
 library(shiny)
+library(wavesurfer)
+
+# the audio files which are shipped with the package
+shiny::addResourcePath("wav", system.file("wav", package = "wavesurfer"))
 
 ui <- fluidPage(
     wavesurferOutput("ws")
@@ -7,7 +11,7 @@ ui <- fluidPage(
 server <- function(input, output) {
 
     output$ws <- renderWavesurfer({
-        wavesurfer('http://ia902606.us.archive.org/35/items/shortpoetry_047_librivox/song_cjrg_teasdale_64kb.mp3', waveColor = "#44dd55")
+        wavesurfer("wav/Megascops-choliba-36681.wav", waveColor = "#44dd55")
     })
 }
 

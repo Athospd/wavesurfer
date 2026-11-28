@@ -1,18 +1,8 @@
-region.wavesurfer-region:before {
-    content: attr(data-region-label);
-}
-
-region.wavesurfer-region:hover, .region-selected{
-  border: 1px solid rgb(86, 180, 239);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) inset, 0 0 8px rgba(82, 168, 236, 0.6);
-}
-
-region {
-  color: white;
-  text-shadow:
-   -1px -1px 0 #999,
-    1px -1px 0 #999,
-    -1px 1px 0 #999,
-     1px 1px 0 #999;
-  padding: 3px 6px;
-}
+/*
+ * wavesurfer.js >= 7 renders the waveform, the regions and the plugins inside a
+ * shadow DOM, so regular CSS selectors do not reach them. The styling of the
+ * regions (label, selected region) is therefore done inline in wavesurfer.js.
+ * Parts of the waveform can still be styled with ::part(), e.g.
+ *   .wavesurfer > div::part(region) { ... }
+ *   .wavesurfer > div::part(cursor) { ... }
+ */

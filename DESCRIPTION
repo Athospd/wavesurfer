@@ -16,27 +16,19 @@ Description: R interface to wavesurfer.js, a powerful sound visualizer
     RStudio Viewer and work well with pipe (%>%). 
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
 URL: https://github.com/athospd/wavesurfer/issues
 BugReports: https://github.com/athospd/wavesurfer/issues
 Depends:
     R (>= 3.5.0)
 Suggests: 
-    testthat,
-    knitr,
-    rmarkdown,
     colourpicker,
+    shinyWidgets,
     tuneR
-RoxygenNote: 7.1.0
+RoxygenNote: 7.3.2
 Imports: 
     magrittr,
     htmlwidgets,
-    htmltools,
     jsonlite,
     methods,
     shiny,
-    tidyr,
-    tibble,
-    shinyjs,
-    shinyWidgets
-VignetteBuilder: knitr
+    stats

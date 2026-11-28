@@ -1,6 +1,7 @@
-if(!require(shinyWidgets)) install.packages(shinyWidgets)
+if(!requireNamespace("shinyWidgets", quietly = TRUE)) install.packages("shinyWidgets")
 library(shiny)
 library(wavesurfer)
+library(shinyWidgets)
 
 # set the folders of input wavs
 wav_folder <- system.file("wav", package = "wavesurfer")
@@ -50,7 +51,7 @@ server <- function(input, output, session) {
   observe({if(input$spectrogram) ws_spectrogram("my_ws") else ws_destroy_spectrogram("my_ws")})
   observe({if(input$timeline) ws_timeline("my_ws") else ws_destroy_timeline("my_ws")})
   observe({if(input$cursor) ws_cursor("my_ws") else ws_destroy_cursor("my_ws")})
-  observeEvent(input$regions, {ws_annotator("my_ws")}) # not toggleable yet
+  observeEvent(input$regions, {ws_regions("my_ws")}) # not toggleable yet
 
   # controllers
   observeEvent(input$play, {ws_play("my_ws")})

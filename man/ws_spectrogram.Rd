@@ -19,9 +19,12 @@ ws_spectrogram(
 
 \item{labels}{logical. Whether or not to display frequency labels on Y axis. Defaults to FALSE.}
 
-\item{colorMap}{(not yet implemented) Specifies the colormap to be used when rendering the spectrogram.}
+\item{colorMap}{Specifies the colormap to be used when rendering the spectrogram.
+Either a character: 'magma', 'gray', 'igray' or 'roseus', or a matrix with 256 rows and
+3 or 4 columns (red, green, blue and optionally alpha, with values between 0 and 1).
+Default is NULL, the default colormap of 'wavesurfer.js'.}
 
-\item{height}{must be a valid CSS unit (like '100\%' or 'auto') or a number, which will be coerced to a string and have 'px' appended.}
+\item{height}{a numeric. The height of the spectrogram in pixels.}
 }
 \description{
 ws_spectrogram

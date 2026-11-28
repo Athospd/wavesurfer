@@ -1,7 +1,9 @@
-if(!require(shinyWidgets)) install.packages(shinyWidgets)
-if(!require(colourpicker)) install.packages(colourpicker)
+if(!requireNamespace("shinyWidgets", quietly = TRUE)) install.packages("shinyWidgets")
+if(!requireNamespace("colourpicker", quietly = TRUE)) install.packages("colourpicker")
 library(shiny)
 library(wavesurfer)
+library(shinyWidgets)
+library(colourpicker)
 
 # set the folders of input wavs
 wav_folder <- system.file("wav", package = "wavesurfer")
