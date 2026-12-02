@@ -9,8 +9,12 @@ ws_microphone(id, parameters = NULL)
 \arguments{
 \item{id}{wavesurfer object or a character of its respective element id.}
 
-\item{parameters}{list.}
+\item{parameters}{list. Options passed on to the record plugin, e.g.
+\code{list(scrollingWaveform = TRUE)}.
+See \href{https://wavesurfer.xyz/docs/types/plugins_record.RecordPluginOptions}{the RecordPluginOptions}.}
 }
 \description{
-ws_microphone
+Enables the 'record' plugin, which visualizes the audio of the microphone
+in the waveform. Use \code{\link{ws_microphone_start}} and
+\code{\link{ws_microphone_stop}} to start and stop the microphone.
 }

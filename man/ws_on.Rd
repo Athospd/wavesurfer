@@ -9,7 +9,9 @@ ws_on(id, event, callback = htmlwidgets::JS("function() {}"), replace = FALSE)
 \arguments{
 \item{id}{wavesurfer object or a character of its respective element id.}
 
-\item{event}{character. The name of the event.}
+\item{event}{character. The name of the event. Either an event of 'wavesurfer.js'
+(e.g. 'ready', 'play', 'pause', 'finish', 'timeupdate', 'interaction', 'zoom') or of
+the regions plugin (e.g. 'region-created', 'region-updated', 'region-clicked', 'region-removed').}
 
 \item{callback}{JS() object. A JavaScript callback function.}
 
