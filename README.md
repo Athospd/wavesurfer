@@ -36,7 +36,7 @@ many other languages.
 ``` r
 # install.packages("bslib")
 # remotes::install_github("bnosac/audio.tstt")
-shiny::runApp(system.file("app", "transcribe.R", package = "wavesurfer"))
+shiny::runApp(system.file("app", "transcribe.R", package = "wavesurfer"), launch.browser = TRUE)
 ```
 
 <img src="inst/img/transcribe.gif" alt="Recording speech and transcribing it">
