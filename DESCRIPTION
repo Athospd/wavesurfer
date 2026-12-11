@@ -1,26 +1,36 @@
 Package: wavesurfer
 Title: Create Interactive Sound Player and Visualizer in R
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
+    person(given = "Jan",
+           family = "Wijffels",
+           role = c("aut", "cre", "cph"),
+           email = "jwijffels@bnosac.be",
+           comment = "upgrade to wavesurfer.js 8, microphone recording"),
     person(given = "Athos",
            family = "Damiani",
-           role = c("aut", "cre"),
-           email = "athos.damiani@curso-r.com",
-           comment = "R interface"),
-    person(family = "Katspaugh", 
            role = c("aut", "cph"),
-           comment = "wavesurfer.js library, https://wavesurfer-js.org/, https://github.com/katspaugh/")
+           email = "athos.damiani@curso-r.com",
+           comment = "original R interface"),
+    person(family = "BNOSAC",
+           role = "cph"),
+    person(family = "Katspaugh",
+           role = c("aut", "cph"),
+           comment = "wavesurfer.js library, https://wavesurfer.xyz, https://github.com/katspaugh/wavesurfer.js")
     )
-Description: R interface to wavesurfer.js, a powerful sound visualizer 
-    and annotator. It is a htmlwidget compatible with Shiny, R Markdown and 
-    RStudio Viewer and work well with pipe (%>%). 
+Description: R interface to 'wavesurfer.js', an interactive audio player, visualizer
+    and recorder. It is a htmlwidget compatible with Shiny, R Markdown and
+    the RStudio Viewer and works well with the pipe (%>%). Next to playing and
+    annotating audio, it records audio with the microphone and passes the recording
+    to R as a WAV file.
 License: MIT + file LICENSE
 Encoding: UTF-8
-URL: https://github.com/athospd/wavesurfer/issues
-BugReports: https://github.com/athospd/wavesurfer/issues
+URL: https://github.com/bnosac/wavesurfer
+BugReports: https://github.com/bnosac/wavesurfer/issues
 Depends:
     R (>= 3.5.0)
 Suggests: 
+    bslib,
     colourpicker,
     shinyWidgets,
     tuneR
