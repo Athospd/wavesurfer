@@ -11,6 +11,27 @@
     }
     as.data.frame(data, stringsAsFactors = FALSE)
   }, force = TRUE)
+  # audio recorded with the microphone (record plugin), sent base64 encoded:
+  # write it to a temporary file and return its details, like shiny::fileInput
+  shiny::registerInputHandler("wsRecording", function(data, ...) {
+    if(is.null(data) || is.null(data$data) || !nzchar(data$data)) {
+      return(NULL)
+    }
+    type <- if(is.null(data$type)) "" else data$type
+    ext <- sub(";.*$", "", sub("^.*/", "", type))
+    ext <- switch(ext, "x-wav" = "wav", "mpeg" = "mp3", "x-m4a" = "m4a", ext)
+    if(!nzchar(ext)) ext <- "webm"
+    datapath <- tempfile(pattern = "recording-", fileext = paste0(".", ext))
+    writeBin(jsonlite::base64_dec(data$data), datapath)
+    list(datapath = datapath,
+         type = type,
+         size = data$size,
+         duration = data$duration,
+         sample_rate = data$sample_rate,
+         channels = data$channels,
+         bits = data$bits,
+         counter = data$counter)
+  }, force = TRUE)
 }
 
 callJS <- function() {

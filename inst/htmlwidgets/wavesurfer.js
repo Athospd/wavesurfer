@@ -21,6 +21,7 @@ HTMLWidgets.widget({
     var WAVE_HEIGHT = 128;
     var DRAG_REGION_COLOR = 'rgba(250, 200, 10, 0.5)';
     var ANNOTATION_COLOR = 'rgba(217, 0, 163, 0.5)';
+    var RECORDING_SAMPLE_RATE = 16000;   // recordings are sent to R as 16 kHz mono 16-bit PCM WAV
     var REGION_EVENTS = [
       'region-initialized', 'region-created', 'region-update', 'region-updated',
       'region-removed', 'region-clicked', 'region-double-clicked', 'region-in',
@@ -77,6 +78,53 @@ HTMLWidgets.widget({
       } else {
         Shiny.onInputChange(elementId + name, value);
       }
+    }
+
+    // Convert a recorded blob (webm/opus, mp4, ...) to a WAV blob holding mono
+    // 16-bit PCM at the given sample rate: the browser decodes the audio,
+    // an OfflineAudioContext with 1 channel downmixes and resamples it.
+    function toWavPCM16(blob, sampleRate) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var ctx = new AudioCtx();
+      return blob.arrayBuffer().then(function(buffer) {
+        return ctx.decodeAudioData(buffer);
+      }).then(function(decoded) {
+        ctx.close();
+        var length = Math.max(1, Math.ceil(decoded.duration * sampleRate));
+        var offline = new OfflineAudioContext(1, length, sampleRate);
+        var source = offline.createBufferSource();
+        source.buffer = decoded;
+        source.connect(offline.destination);
+        source.start(0);
+        return offline.startRendering();
+      }).then(function(rendered) {
+        var samples = rendered.getChannelData(0);
+        var view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+        function writeString(offset, s) {
+          for (var i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+        }
+        writeString(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeString(8, 'WAVE');
+        writeString(12, 'fmt ');
+        view.setUint32(16, 16, true);              // size of the fmt chunk
+        view.setUint16(20, 1, true);               // PCM
+        view.setUint16(22, 1, true);               // mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);  // byte rate
+        view.setUint16(32, 2, true);               // block align
+        view.setUint16(34, 16, true);              // bits per sample
+        writeString(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+        for (var i = 0, offset = 44; i < samples.length; i++, offset += 2) {
+          var s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return new Blob([view], {type: 'audio/wav'});
+      }, function(err) {
+        ctx.close();
+        throw err;
+      });
     }
 
     function isNumber(x) {
@@ -661,21 +709,70 @@ HTMLWidgets.widget({
       },
 
       // microphone (record plugin) ------------------------------------------
+      // The recording is passed back to Shiny as input$<id>_microphone: a list
+      // with the base64 encoded WAV (16 kHz mono 16-bit PCM), its mime type,
+      // size (bytes), duration (seconds), sample rate, number of channels,
+      // bits per sample and a counter (see the 'wsRecording' input handler in R).
+      // input$<id>_is_recording tells if the microphone is recording.
       ws_microphone: function(message) {
         if (plugins.record) return;
         var parameters = (message && message.parameters) || {};
-        plugins.record = wsf.registerPlugin(WaveSurfer.Record.create(parameters));
+        var record = wsf.registerPlugin(WaveSurfer.Record.create(parameters));
+        var duration = 0;
+        var counter = 0;
+        record.on('record-start', function() {
+          duration = 0;
+          send('_is_recording', true);
+        });
+        record.on('record-progress', function(ms) {
+          duration = ms / 1000;
+        });
+        record.on('record-end', function(blob) {
+          send('_is_recording', false);
+          record.stopMic();
+          toWavPCM16(blob, RECORDING_SAMPLE_RATE).then(function(wav) {
+            var reader = new FileReader();
+            reader.onloadend = function() {
+              // reader.result is a data URL: data:<mime>;base64,<data>
+              var result = String(reader.result || '');
+              counter += 1;
+              send('_microphone:wsRecording', {
+                data: result.substring(result.indexOf(',') + 1),
+                type: wav.type,
+                size: wav.size,
+                duration: duration,
+                sample_rate: RECORDING_SAMPLE_RATE,
+                channels: 1,
+                bits: 16,
+                counter: counter
+              });
+            };
+            reader.readAsDataURL(wav);
+          }).catch(function(err) {
+            console.error('wavesurfer: could not convert the recording to PCM', err);
+          });
+        });
+        plugins.record = record;
       },
 
       ws_microphone_start: function(message) {
         if (!plugins.record) widget.ws_microphone({});
-        plugins.record.startMic().catch(function(err) {
+        if (plugins.record.isRecording()) return;
+        // startRecording() also starts the microphone and its visualization
+        plugins.record.startRecording().catch(function(err) {
           console.error('wavesurfer: could not start the microphone', err);
         });
       },
 
       ws_microphone_stop: function(message) {
-        if (plugins.record) plugins.record.stopMic();
+        if (!plugins.record) return;
+        // stopRecording() emits 'record-end' with the recorded audio, after
+        // which the microphone is released
+        if (plugins.record.isRecording() || plugins.record.isPaused()) {
+          plugins.record.stopRecording();
+        } else {
+          plugins.record.stopMic();
+        }
       },
 
       // events -------------------------------------------------------------

@@ -10,5 +10,11 @@ ws_microphone_stop(id)
 \item{id}{wavesurfer object or a character of its respective element id.}
 }
 \description{
-ws_microphone_stop
+Stops recording audio with the microphone. In Shiny the recorded audio is then
+available as \code{input$<id>_microphone}: a list with elements
+\code{datapath} (a temporary .wav file containing the recording as 16 kHz mono 16-bit PCM),
+\code{type} (\code{"audio/wav"}), \code{size} (in bytes), \code{duration} (in seconds),
+\code{sample_rate} (16000), \code{channels} (1), \code{bits} (16)
+and \code{counter} (the number of the recording).
+While recording, \code{input$<id>_is_recording} is \code{TRUE}.
 }

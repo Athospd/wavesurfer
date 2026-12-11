@@ -481,6 +481,9 @@ ws_un_all <- function(id) {
 
 #' ws_microphone_start
 #'
+#' Starts recording audio with the microphone (enabling the 'record' plugin if
+#' needed). Stop the recording with \code{\link{ws_microphone_stop}}.
+#'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
 #' @export
@@ -490,6 +493,14 @@ ws_microphone_start <- function(id) {
 }
 
 #' ws_microphone_stop
+#'
+#' Stops recording audio with the microphone. In Shiny the recorded audio is then
+#' available as \code{input$<id>_microphone}: a list with elements
+#' \code{datapath} (a temporary .wav file containing the recording as 16 kHz mono 16-bit PCM),
+#' \code{type} (\code{"audio/wav"}), \code{size} (in bytes), \code{duration} (in seconds),
+#' \code{sample_rate} (16000), \code{channels} (1), \code{bits} (16)
+#' and \code{counter} (the number of the recording).
+#' While recording, \code{input$<id>_is_recording} is \code{TRUE}.
 #'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
