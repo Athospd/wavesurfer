@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="278" viewBox="0 0 240 278">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14A3AF"/>
+      <stop offset="1" stop-color="#0B5E66"/>
+    </linearGradient>
+  </defs>
+  <polygon points="120,4 236,71 236,207 120,274 4,207 4,71" fill="url(#bg)" stroke="#073F45" stroke-width="6" stroke-linejoin="round"/>
+  <!-- waveform -->
+  <g fill="#FFFFFF" transform="translate(0,124)">
+    <rect x="34"  y="-6"  width="8" height="12" rx="4"/>
+    <rect x="48"  y="-16" width="8" height="32" rx="4"/>
+    <rect x="62"  y="-30" width="8" height="60" rx="4"/>
+    <rect x="76"  y="-18" width="8" height="36" rx="4"/>
+    <rect x="90"  y="-44" width="8" height="88" rx="4"/>
+    <rect x="104" y="-28" width="8" height="56" rx="4"/>
+    <rect x="118" y="-54" width="8" height="108" rx="4"/>
+    <rect x="132" y="-36" width="8" height="72" rx="4" fill-opacity=".75"/>
+    <rect x="146" y="-22" width="8" height="44" rx="4" fill-opacity=".75"/>
+    <rect x="160" y="-40" width="8" height="80" rx="4" fill-opacity=".75"/>
+    <rect x="174" y="-14" width="8" height="28" rx="4" fill-opacity=".75"/>
+    <rect x="188" y="-24" width="8" height="48" rx="4" fill-opacity=".75"/>
+    <rect x="202" y="-8"  width="8" height="16" rx="4" fill-opacity=".75"/>
+  </g>
+  <!-- playhead -->
+  <rect x="128" y="62" width="2.5" height="124" fill="#F8C14D"/>
+  <circle cx="129.25" cy="62" r="5" fill="#F8C14D"/>
+  <text x="120" y="224" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="30" font-weight="600" fill="#FFFFFF" letter-spacing="0.5">wavesurfer</text>
+</svg>

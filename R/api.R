@@ -3,23 +3,14 @@
 #' @param id wavesurfer object or a character of its respective element id.
 #'
 #' @param annotations a data.frame with columns "audio_id" (character), "region_id"
-#' (character), "start" (numeric), "end" (numeric), "label" (character). The rows
-#' represents the annotated regions of the audio.
-#' @param color a character with the following format: 'rgb(r, g, b, a)'. Default is 'rgb(250, 200, 10, 0.5)'.
+#' (character), "start" (numeric), "end" (numeric), "label" (character) and optionally
+#' "color" (character). The rows represents the annotated regions of the audio.
+#' @param color a character with a CSS color, e.g. 'rgba(250, 200, 10, 0.5)'. If given,
+#' overrides the "color" column of \code{annotations}. Default is 'rgba(217, 0, 163, 0.5)'.
 #'
 #' @export
 ws_add_regions <- function(id, annotations = NULL, color = NULL) {
-  if(!missing(annotations)) {
-    if(tidyr_new_interface()) {
-      annotations <- tidyr::nest(annotations, attributes = c(audio_id, region_id, label))
-    } else {
-      annotations <- tidyr::nest(annotations, audio_id, region_id, label, .key = "attributes")
-    }
-
-    if(!is.null(color)) {
-      annotations$color <- 'rgb(250, 200, 10, 0.5)';
-    }
-  }
+  annotations <- prepare_annotations(annotations, color = color)
   method <- "ws_add_regions"
   callJS()
 }
@@ -131,6 +122,9 @@ ws_toggle_interaction <- function(id) {
 
 #' ws_toggle_scroll
 #'
+#' Toggle between fitting the whole audio in the width of the widget and a
+#' scrollable waveform (with the current zoom level).
+#'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
 #' @export
@@ -227,7 +221,7 @@ ws_set_background_color <- function(id, color = NULL) {
 #'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
-#' @param new_volume numeric. The volume of the playback. 0 is mute, 1 is normal volume, 2 is twice loud and so on.
+#' @param new_volume numeric. The volume of the playback, between 0 (mute) and 1 (full volume).
 #'
 #' @export
 ws_set_volume <- function(id, new_volume = NULL) {
@@ -276,10 +270,11 @@ ws_zoom <- function(id, px_per_sec = NULL) {
 #' @param id wavesurfer object or a character of its respective element id.
 #'
 #' @param url character of the url of the sound.
-#' @param peaks numeric vector. Optional. the peaks to draw the soundwave.
+#' @param peaks numeric vector (or a list of numeric vectors, one per channel). Optional. The peaks to draw the soundwave.
+#' @param duration numeric. Optional. The duration of the audio in seconds. Useful in combination with \code{peaks}.
 #'
 #' @export
-ws_load <- function(id, url, peaks = NULL) {
+ws_load <- function(id, url, peaks = NULL, duration = NULL) {
   method <- "ws_load"
   callJS()
 }
@@ -334,7 +329,7 @@ ws_destroy_minimap <- function(id) {
 #' ws_regions
 #'
 #' @param id wavesurfer object or a character of its respective element id.
-#' @param dragSelection a lofical. If TRUE lets you create regions by selecting areas
+#' @param dragSelection a logical. If TRUE lets you create regions by selecting areas
 #' of the waveform with mouse. Useful for annotations. Default is TRUE.
 #'
 #' @export
@@ -365,9 +360,15 @@ ws_destroy_timeline <- function(id) {
 
 #' ws_microphone
 #'
+#' Enables the 'record' plugin, which visualizes the audio of the microphone
+#' in the waveform. Use \code{\link{ws_microphone_start}} and
+#' \code{\link{ws_microphone_stop}} to start and stop the microphone.
+#'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
-#' @param parameters list.
+#' @param parameters list. Options passed on to the record plugin, e.g.
+#' \code{list(scrollingWaveform = TRUE)}.
+#' See \href{https://wavesurfer.xyz/docs/types/plugins_record.RecordPluginOptions}{the RecordPluginOptions}.
 #'
 #' @export
 ws_microphone <- function(id, parameters = NULL) {
@@ -380,8 +381,11 @@ ws_microphone <- function(id, parameters = NULL) {
 #' @param id wavesurfer object or a character of its respective element id.
 #' @param fftSamples numeric. Number of FFT samples (512 by default). Number of spectral lines and height of the spectrogram will be a half of this parameter.
 #' @param labels logical. Whether or not to display frequency labels on Y axis. Defaults to FALSE.
-#' @param colorMap (not yet implemented) Specifies the colormap to be used when rendering the spectrogram.
-#' @param height must be a valid CSS unit (like '100\%' or 'auto') or a number, which will be coerced to a string and have 'px' appended.
+#' @param colorMap Specifies the colormap to be used when rendering the spectrogram.
+#' Either a character: 'magma', 'gray', 'igray' or 'roseus', or a matrix with 256 rows and
+#' 3 or 4 columns (red, green, blue and optionally alpha, with values between 0 and 1).
+#' Default is NULL, the default colormap of 'wavesurfer.js'.
+#' @param height a numeric. The height of the spectrogram in pixels.
 #'
 #' @export
 ws_spectrogram <- function(
@@ -391,7 +395,6 @@ ws_spectrogram <- function(
   colorMap = NULL,
   height = 128
 ) {
-  if(is.numeric(height)) height <- paste0(height, "px")
   method <- "ws_spectrogram"
   callJS()
 }
@@ -408,14 +411,20 @@ ws_destroy_spectrogram <- function(id) {
 
 #' ws_cursor
 #'
+#' Shows a vertical line and the time where the mouse hovers over the waveform
+#' (the 'hover' plugin of 'wavesurfer.js').
+#'
 #' @param id wavesurfer object or a character of its respective element id.
 #' @param showTime a logical. If TRUE displays the time next to the cursor. Defaults to TRUE.
-#' @param opacity a numeric. The opacity/transparency. Default is 1.
-#' @param customShowTimeStyle a list with custom styles which are applied to the cursor time element, such
-#' 'background-color', color, padding, 'font-size', etc.
+#' @param opacity a numeric. The opacity of the line. Only used when \code{lineColor} is a hex color. Default is 1.
+#' @param customShowTimeStyle a list with custom styles which are applied to the cursor time element.
+#' The elements 'background-color', 'color' and 'font-size' are used.
+#' @param lineColor a character. The color of the line. Default is NULL, the cursor color of the waveform.
+#' @param lineWidth a numeric. The width of the line in pixels. Default is 1.
 #'
 #' @export
-ws_cursor <- function(id, showTime = TRUE, opacity = 1, customShowTimeStyle = list('background-color' = '#000', color = '#fff', padding = '2px', 'font-size' = '10px')) {
+ws_cursor <- function(id, showTime = TRUE, opacity = 1, customShowTimeStyle = list('background-color' = '#000', color = '#fff', 'font-size' = '10px'),
+                      lineColor = NULL, lineWidth = 1) {
   method <- "ws_cursor"
   callJS()
 }
@@ -434,7 +443,9 @@ ws_destroy_cursor <- function(id) {
 #'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
-#' @param event character. The name of the event.
+#' @param event character. The name of the event. Either an event of 'wavesurfer.js'
+#' (e.g. 'ready', 'play', 'pause', 'finish', 'timeupdate', 'interaction', 'zoom') or of
+#' the regions plugin (e.g. 'region-created', 'region-updated', 'region-clicked', 'region-removed').
 #' @param callback JS() object. A JavaScript callback function.
 #' @param replace logical. Should the current callback be replaced?
 #'
@@ -458,6 +469,8 @@ ws_un <- function(id, event) {
 
 #' ws_un_all
 #'
+#' Removes all the callbacks registered with \code{\link{ws_on}}.
+#'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
 #' @export
@@ -467,6 +480,9 @@ ws_un_all <- function(id) {
 }
 
 #' ws_microphone_start
+#'
+#' Starts recording audio with the microphone (enabling the 'record' plugin if
+#' needed). Stop the recording with \code{\link{ws_microphone_stop}}.
 #'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
@@ -478,30 +494,18 @@ ws_microphone_start <- function(id) {
 
 #' ws_microphone_stop
 #'
+#' Stops recording audio with the microphone. In Shiny the recorded audio is then
+#' available as \code{input$<id>_microphone}: a list with elements
+#' \code{datapath} (a temporary .wav file containing the recording as 16 kHz mono 16-bit PCM),
+#' \code{type} (\code{"audio/wav"}), \code{size} (in bytes), \code{duration} (in seconds),
+#' \code{sample_rate} (16000), \code{channels} (1), \code{bits} (16)
+#' and \code{counter} (the number of the recording).
+#' While recording, \code{input$<id>_is_recording} is \code{TRUE}.
+#'
 #' @param id wavesurfer object or a character of its respective element id.
 #'
 #' @export
 ws_microphone_stop <- function(id) {
   method <- "ws_microphone_stop"
   callJS()
-}
-
-#' ws_region_labeller
-#'
-#' @param id wavesurfer object or a character of its respective element id.
-#' @param enable a logical. Default is TRUE.
-#'
-#' @export
-ws_region_labeller <- function(id, labels, enable = TRUE) {
-  method <- "ws_region_labeller"
-  callJS()
-}
-
-#' ws_annotator
-#'
-#' @param id wavesurfer object or a character of its respective element id.
-#'
-#' @export
-ws_annotator <- function(id, labels = NULL) {
-  ws_region_labeller(ws_regions(id), labels = labels)
 }

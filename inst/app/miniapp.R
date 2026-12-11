@@ -1,6 +1,9 @@
 library(shiny)
 library(wavesurfer)
 
+# the audio files which are shipped with the package
+shiny::addResourcePath("wav", system.file("wav", package = "wavesurfer"))
+
 # Define UI for application that draws a histogram
 ui <- fluidPage(
 
@@ -16,7 +19,7 @@ server <- function(input, output, session) {
   output$meu_ws <- renderWavesurfer({
 
     wavesurfer(
-      audio = "http://ia902606.us.archive.org/35/items/shortpoetry_047_librivox/song_cjrg_teasdale_64kb.mp3",
+      audio = "wav/Megascops-choliba-36681.wav",
         visualization = "spectrogram",
         backgroundColor = "#EBEBEB",
         cursorColor = "#FFFFFF",
@@ -25,7 +28,7 @@ server <- function(input, output, session) {
     ) %>%
       ws_minimap(waveColor = "#F8766D", progressColor = "#00BFC4") %>%
       ws_cursor() %>%
-      ws_annotator(labels = c("birdsong", "silence", "insect"))
+      ws_regions()
   })
 
 }

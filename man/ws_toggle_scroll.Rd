@@ -10,5 +10,6 @@ ws_toggle_scroll(id)
 \item{id}{wavesurfer object or a character of its respective element id.}
 }
 \description{
-ws_toggle_scroll
+Toggle between fitting the whole audio in the width of the widget and a
+scrollable waveform (with the current zoom level).
 }

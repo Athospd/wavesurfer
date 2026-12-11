@@ -10,5 +10,5 @@ ws_un_all(id)
 \item{id}{wavesurfer object or a character of its respective element id.}
 }
 \description{
-ws_un_all
+Removes all the callbacks registered with \code{\link{ws_on}}.
 }

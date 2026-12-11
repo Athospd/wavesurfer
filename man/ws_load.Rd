@@ -4,14 +4,16 @@
 \alias{ws_load}
 \title{ws_load}
 \usage{
-ws_load(id, url, peaks = NULL)
+ws_load(id, url, peaks = NULL, duration = NULL)
 }
 \arguments{
 \item{id}{wavesurfer object or a character of its respective element id.}
 
 \item{url}{character of the url of the sound.}
 
-\item{peaks}{numeric vector. Optional. the peaks to draw the soundwave.}
+\item{peaks}{numeric vector (or a list of numeric vectors, one per channel). Optional. The peaks to draw the soundwave.}
+
+\item{duration}{numeric. Optional. The duration of the audio in seconds. Useful in combination with \code{peaks}.}
 }
 \description{
 ws_load

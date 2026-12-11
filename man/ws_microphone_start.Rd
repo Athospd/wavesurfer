@@ -10,5 +10,6 @@ ws_microphone_start(id)
 \item{id}{wavesurfer object or a character of its respective element id.}
 }
 \description{
-ws_microphone_start
+Starts recording audio with the microphone (enabling the 'record' plugin if
+needed). Stop the recording with \code{\link{ws_microphone_stop}}.
 }

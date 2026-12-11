@@ -10,10 +10,11 @@ ws_add_regions(id, annotations = NULL, color = NULL)
 \item{id}{wavesurfer object or a character of its respective element id.}
 
 \item{annotations}{a data.frame with columns "audio_id" (character), "region_id"
-(character), "start" (numeric), "end" (numeric), "label" (character). The rows
-represents the annotated regions of the audio.}
+(character), "start" (numeric), "end" (numeric), "label" (character) and optionally
+"color" (character). The rows represents the annotated regions of the audio.}
 
-\item{color}{a character with the following format: 'rgb(r, g, b, a)'. Default is 'rgb(250, 200, 10, 0.5)'.}
+\item{color}{a character with a CSS color, e.g. 'rgba(250, 200, 10, 0.5)'. If given,
+overrides the "color" column of \code{annotations}. Default is 'rgba(217, 0, 163, 0.5)'.}
 }
 \description{
 ws_add_regions

@@ -1,175 +1,82 @@
 library(shiny)
 library(wavesurfer)
 
-pasta_wavs <- "/media/athos/DATA/OneDrive/Documents/mestrado/data-raw/wav_12khz/"
-shiny::addResourcePath("wavs", pasta_wavs)
-pasta_anotacoes <- "/media/athos/DATA/OneDrive/Documents/mestrado/data/anotacoes/"
+# the audio files which are shipped with the package and a folder to save the annotations
+wav_folder <- system.file("wav", package = "wavesurfer")
+shiny::addResourcePath("wavs", wav_folder)
+annotation_folder <- file.path(tempdir(), "wavesurfer-annotations")
+dir.create(annotation_folder, showWarnings = FALSE, recursive = TRUE)
 
-# Define UI for application that draws a histogram
-ui <- fluidPage(
-
-    # Application title
-    titlePanel("Anotador"),
-
-    uiOutput("especies"),
-    uiOutput("arquivo_wav"),
-
-    actionButton("minimap", "Minimap", icon = icon("map")),
-    actionButton("spectrogram", "spectrogram", icon = icon("chart")),
-    actionButton("regions", "Regions", icon = icon("square")),
-    actionButton("cursor", "Cursor", icon = icon("pointer")),
-    actionButton("timeline", "Timeline", icon = icon("time")),
-    tags$br(),
-
-    wavesurferOutput("meu_ws", height = "100%"),
-    actionButton("play", "Play", icon = icon("play")),
-    actionButton("pause", "Pause", icon = icon("pause")),
-    actionButton("mute", "Mute", icon = icon("times")),
-    actionButton("stop", "Stop", icon = icon("stop")),
-    actionButton("save", "Save", icon = icon("save")),
-    actionButton("sugerir_regioes", "Sugerir regiões", icon = icon("cut")),
-    tags$br(),
-    sliderInput("zoom", "Zoom", min = 1, max = 1000, value = 50),
-    tags$br(),
-    verbatimTextOutput("regions"),
-    verbatimTextOutput("current_region"),
-    verbatimTextOutput("regions_class")
-)
-
-# Define server logic required to draw a histogram
-server <- function(input, output, session) {
-
-    passaros <- readr::read_rds("/media/athos/DATA/OneDrive/Documents/mestrado/data/passaros.rds")
-    wav_name <- reactive({stringr::str_replace(input$audio, "^wavs/", "")})
-    output$especies <- renderUI({
-        selectizeInput(
-            "especie",
-            "Espécie: ",
-            choices = passaros$especie,
-            width = "100%"
-        )
-    })
-
-    output$arquivo_wav <- renderUI({
-        req(!is.null(input$especie))
-
-        audios_nao_anotados <- paste0("wavs/", list.files(pasta_wavs, pattern = input$especie))
-        audios_anotados <- paste0("wavs/", stringr::str_replace(list.files(paste0(pasta_anotacoes)), "rds$", "wav"))
-        audios_nao_anotados <- audios_nao_anotados[!audios_nao_anotados %in% audios_anotados]
-
-        selectizeInput(
-            "audio",
-            "Audio: ",
-            choices = audios_nao_anotados,
-            width = "100%"
-        )
-    })
-
-    output$meu_ws <- renderWavesurfer({
-        req(!is.null(input$audio))
-        annotations_path <- stringr::str_replace_all(stringr::str_replace_all(input$audio, "wav$", "rds"), "^wavs/", "")
-        annotations_path <- paste0(pasta_anotacoes, annotations_path)
-
-        if(file.exists(annotations_path)) {
-            annotations_df <- readr::read_rds(annotations_path)
-        } else {
-            annotations_df <- NULL
-        }
-
-        wavesurfer(
-            input$audio,
-            annotations = annotations_df,
-            visualization = 'spectrogram',
-            # barWidth = 2
-        ) %>%
-            ws_region_labeller()
-    })
-
-    observeEvent(input$play, {
-        ws_play("meu_ws")
-    })
-
-    observeEvent(input$pause, {
-        ws_pause("meu_ws")
-    })
-
-    observeEvent(input$mute, {
-        ws_toggle_mute("meu_ws")
-    })
-
-    observe({
-        ws_zoom("meu_ws", input$zoom)
-    })
-
-    observeEvent(input$stop, {
-        ws_stop("meu_ws")
-    })
-
-    observeEvent(input$minimap, {
-        ws_minimap("meu_ws")
-    })
-
-    observeEvent(input$spectrogram, {
-        ws_spectrogram("meu_ws")
-    })
-
-    observeEvent(input$timeline, {
-        ws_timeline("meu_ws")
-    })
-
-    observeEvent(input$cursor, {
-        ws_cursor("meu_ws")
-    })
-
-    observeEvent(input$regions, {
-        ws_regions("meu_ws")
-    })
-
-
-    observeEvent(input$save, {
-        req(!is.null(wav_name()))
-        annotations <- stringr::str_replace_all(stringr::str_replace_all(input$audio, "wav$", "rds"), "^wavs/", "")
-        regions <- input$meu_ws_regions %>% dplyr::mutate(sound_id = wav_name())
-        readr::write_rds(x = regions, path = paste0(pasta_anotacoes, annotations))
-    })
-
-    observeEvent(input$sugerir_regioes, {
-
-        wav <- tuneR::readWave(paste0(pasta_wavs, wav_name()))
-
-        ## funcao do auto detector
-        auto_detect_partial <- purrr::partial(
-            warbleR::auto_detec,
-            X = data.frame(sound.files = wav_name(), selec = 1, start = 0, end = Inf),
-            path = pasta_wavs,
-            pb = FALSE
-        )
-        params_do_auto_detec <- passaros$parametros_do_auto_detect[[input$especie]]
-        ## segmentacoes encontradas
-        suggested_annotations <- do.call(auto_detect_partial, params_do_auto_detec)
-        suggested_annotations$sound.files <- wav_name()
-        if(is.null(suggested_annotations$label)) {
-            suggested_annotations$label <- "(unlabeled)"
-        }
-        suggested_annotations <- suggested_annotations %>% dplyr::mutate(label = sample(letters, size = length(label), replace = TRUE))
-        names(suggested_annotations) <- c("audio_id", "region_id", "start", "end", "label")
-        ws_add_regions("meu_ws", suggested_annotations)
-    })
-
-    output$regions_class <- renderPrint({
-        reactiveValuesToList(input)
-    })
-
-    output$current_region <- renderPrint({
-        input$meu_ws_selected_region
-    })
-    output$regions <- renderPrint({
-        input$meu_ws_regions
-    })
+annotation_file <- function(audio) {
+  file.path(annotation_folder, sub("\\.wav$", ".rds", audio))
 }
 
-# Run the application
+ui <- fluidPage(
+  titlePanel("Annotator"),
+
+  selectInput("species", "Species", choices = unique(sub("-[0-9]+\\.wav$", "", list.files(wav_folder, pattern = "\\.wav$"))), width = "100%"),
+  uiOutput("audio_ui"),
+
+  actionButton("minimap", "Minimap", icon = icon("map")),
+  actionButton("spectrogram", "Spectrogram", icon = icon("chart-area")),
+  actionButton("regions", "Regions", icon = icon("square")),
+  actionButton("cursor", "Cursor", icon = icon("arrow-pointer")),
+  actionButton("timeline", "Timeline", icon = icon("clock")),
+  tags$br(), tags$br(),
+
+  wavesurferOutput("my_ws"),
+  tags$br(),
+  actionButton("play", "Play", icon = icon("play")),
+  actionButton("pause", "Pause", icon = icon("pause")),
+  actionButton("mute", "Mute", icon = icon("volume-off")),
+  actionButton("stop", "Stop", icon = icon("stop")),
+  actionButton("save", "Save", icon = icon("save")),
+  tags$br(),
+  sliderInput("zoom", "Zoom", min = 1, max = 1000, value = 50),
+  tags$p(tags$strong("Annotations are saved in: "), annotation_folder),
+  verbatimTextOutput("regions_out"),
+  verbatimTextOutput("current_region")
+)
+
+server <- function(input, output, session) {
+
+  output$audio_ui <- renderUI({
+    req(input$species)
+    selectInput("audio", "Audio", choices = list.files(wav_folder, pattern = paste0("^", input$species)), width = "100%")
+  })
+
+  output$my_ws <- renderWavesurfer({
+    req(input$audio)
+    annotations <- NULL
+    if (file.exists(annotation_file(input$audio))) {
+      annotations <- readRDS(annotation_file(input$audio))
+    }
+    wavesurfer(paste0("wavs/", input$audio), annotations = annotations, visualization = "spectrogram") %>%
+      ws_regions()
+  })
+
+  observeEvent(input$play, ws_play("my_ws"))
+  observeEvent(input$pause, ws_pause("my_ws"))
+  observeEvent(input$mute, ws_toggle_mute("my_ws"))
+  observeEvent(input$stop, ws_stop("my_ws"))
+  observeEvent(input$zoom, ws_zoom("my_ws", input$zoom), ignoreInit = TRUE)
+
+  observeEvent(input$minimap, ws_minimap("my_ws"))
+  observeEvent(input$spectrogram, ws_spectrogram("my_ws"))
+  observeEvent(input$timeline, ws_timeline("my_ws"))
+  observeEvent(input$cursor, ws_cursor("my_ws"))
+  observeEvent(input$regions, ws_regions("my_ws"))
+
+  observeEvent(input$save, {
+    req(input$audio, input$my_ws_regions)
+    regions <- input$my_ws_regions
+    regions$audio_id <- rep(input$audio, nrow(regions))
+    saveRDS(regions, annotation_file(input$audio))
+    showNotification(sprintf("Saved %s regions to %s", nrow(regions), annotation_file(input$audio)))
+  })
+
+  output$current_region <- renderPrint(input$my_ws_selected_region)
+  output$regions_out <- renderPrint(input$my_ws_regions)
+}
+
 shinyApp(ui = ui, server = server)
-
-
-
